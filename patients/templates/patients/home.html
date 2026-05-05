@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department of Radiotherapy, Chittagong Medical College Hospital</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: "Century Gothic", Century, Arial, sans-serif;
+            margin: 20px;
+            background: #f4f6f8;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        h1, h2 {
+            color: #1f4e79;
+        }
+
+        .button {
+            background: #1f4e79;
+            color: white;
+            padding: 12px 18px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #1f4e79;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        @media screen and (max-width: 700px) {
+            body {
+                margin: 5px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            th {
+                display: none;
+            }
+
+            td {
+                border: none;
+                border-bottom: 1px solid #ddd;
+                position: relative;
+                padding-left: 45%;
+            }
+
+            td:before {
+                position: absolute;
+                left: 10px;
+                width: 40%;
+                font-weight: bold;
+            }
+
+            .patient-table td:nth-of-type(1):before { content: "Name"; }
+            .patient-table td:nth-of-type(2):before { content: "Reg ID"; }
+            .patient-table td:nth-of-type(3):before { content: "Type"; }
+            .patient-table td:nth-of-type(4):before { content: "Fractions"; }
+
+            .schedule-table td:nth-of-type(1):before { content: "Date"; }
+            .schedule-table td:nth-of-type(2):before { content: "Patient"; }
+            .schedule-table td:nth-of-type(3):before { content: "Reg ID"; }
+            .schedule-table td:nth-of-type(4):before { content: "Fraction"; }
+            .schedule-table td:nth-of-type(5):before { content: "Status"; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1 style="margin-bottom: 5px; color: #1f4e79; text-align: center;">
+    Department of Radiotherapy, Chittagong Medical College Hospital
+    </h1>
+
+    <h2 style="margin-top: 0; margin-bottom: 5px; text-align: center;">
+    Brachytherapy Patient Management System
+    </h2>
+
+    <h5 style="margin-top: 0; text-align: center; color: #666;">
+        Website Developed By Department of Radiotherapy, Chittagong Medical College Hospital and Lead By Md. Ahad Mia
+    </h5>
+<div style="text-align: center; margin-top: 30px;">
+    <a href="/admin/" 
+       style="
+           background: #1f4e79;
+           color: white;
+           padding: 12px 20px;
+           text-decoration: none;
+           border-radius: 8px;
+           display: inline-block;
+           font-weight: bold;
+       ">
+        For Adding New Patients, Go To The Admin Panel
+    </a>
+</div>
+<!--a class="button" href="{% url 'add_patient' %}">Add New Patient</a-->
+
+    <h2>Patient List</h2>
+
+    <table class="patient-table">
+        <tr>
+            <th>Name</th>
+            <th>Registration ID</th>
+            <th>Treatment Type</th>
+            <th>Total Fraction</th>
+        </tr>
+
+        {% for patient in patients %}
+        <tr>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.registration_id }}</td>
+            <td>{{ patient.treatment_type }}</td>
+            <td>{{ patient.total_fraction }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No patient added yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+<h2>Daily Booking Status</h2>
+
+<table>
+    <tr>
+        <th>Date</th>
+        <th>Booked Patients</th>
+        <th>Applicator</th>
+        <th>Cylinder</th>
+        <th>Status</th>
+    </tr>
+
+    {% for item in date_counts %}
+    <tr>
+        <td>{{ item.treatment_date }}</td>
+        <td>{{ item.total }} / {{ max_patients }}</td>
+        <td>{{ item.applicator_count }}</td>
+        <td>{{ item.cylinder_count }}</td>
+        <td>
+            {% if item.total >= max_patients %}
+                <span style="color: red; font-weight: bold;">Full</span>
+            {% else %}
+                <span style="color: green; font-weight: bold;">Available</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="5">No booking yet.</td>
+    </tr>
+    {% endfor %}
+</table>
+    <h2>Treatment Schedule</h2>
+
+    <table class="schedule-table">
+        <tr>
+            <th>Date</th>
+            <th>Patient</th>
+            <th>Registration ID</th>
+            <th>Fraction</th>
+            <th>Status</th>
+        </tr>
+
+        {% for schedule in schedules %}
+        <tr>
+            <td>{{ schedule.treatment_date }}</td>
+            <td>{{ schedule.patient.name }}</td>
+            <td>{{ schedule.patient.registration_id }}</td>
+            <td>{{ schedule.fraction_number }}</td>
+            <td>{{ schedule.status }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No schedule generated yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+</div>
+</body>
+</html>
